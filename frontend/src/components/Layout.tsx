@@ -10,64 +10,43 @@ export default function Layout({ children, onLogout, username }: LayoutProps) {
   const location = useLocation()
 
   const menuItems = [
-    { label: 'Dashboard', href: '/dashboard', icon: '📊' },
-    { label: 'Alerts', href: '/alerts', icon: '🚨' },
+    { label: 'Overview', href: '/dashboard', icon: '◈' },
+    { label: 'Alerts', href: '/alerts', icon: '!' },
   ]
 
   const isActive = (href: string) => location.pathname === href
 
   return (
-    <div className="flex h-screen bg-dark-900">
-      {/* Sidebar */}
-      <div className="w-64 bg-dark-800 border-r border-dark-700 flex flex-col">
-        <div className="p-6 border-b border-dark-700">
-          <h1 className="text-2xl font-bold text-white mb-2">ThreatWeave</h1>
-          <p className="text-xs text-gray-400">Security Intelligence</p>
-        </div>
-
-        <nav className="flex-1 px-4 py-6 space-y-2">
+    <div className="app-shell flex">
+      <aside className="sidebar">
+        <div className="brand"><div className="brand-mark"><span>+</span></div><div><div className="brand-name">ThreatWeave</div><span className="brand-subtitle">Security intelligence</span></div></div>
+        <p className="nav-label">Workspace</p>
+        <nav className="nav-list">
           {menuItems.map((item) => (
             <Link
               key={item.href}
               to={item.href}
-              className={`flex items-center px-4 py-3 rounded-lg transition ${
-                isActive(item.href)
-                  ? 'bg-dark-700 text-white'
-                  : 'text-gray-300 hover:bg-dark-700'
-              }`}
+              className={`nav-item ${isActive(item.href) ? 'active' : ''}`}
             >
-              <span className="mr-3 text-lg">{item.icon}</span>
-              <span>{item.label}</span>
+              <span className="nav-icon">{item.icon}</span><span>{item.label}</span>
             </Link>
           ))}
         </nav>
 
-        <div className="p-4 border-t border-dark-700">
-          <div className="bg-dark-700 rounded-lg p-3 mb-4">
-            <p className="text-xs text-gray-400 mb-1">Logged in as</p>
-            <p className="text-sm text-white font-medium">{username || 'User'}</p>
-          </div>
-          <button
-            onClick={onLogout}
-            className="w-full px-4 py-2 text-sm text-threat-critical hover:bg-dark-700 rounded-lg transition"
-          >
-            Logout
-          </button>
+        <div className="sidebar-footer">
+          <div className="operator"><div className="avatar">{(username || 'U').slice(0, 1).toUpperCase()}</div><div><span className="operator-name">{username || 'Operator'}</span><span className="operator-status">● Session active</span></div></div>
+          <button onClick={onLogout} className="logout">Sign out</button>
         </div>
-      </div>
-
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        {/* Header */}
-        <div className="bg-dark-800 border-b border-dark-700 px-8 py-4">
-          <h2 className="text-2xl font-bold text-white">Dashboard</h2>
-        </div>
-
-        {/* Content */}
-        <div className="flex-1 overflow-auto p-8">
+      </aside>
+      <main className="main-shell">
+        <header className="topbar">
+          <div><div className="eyebrow">Threat intelligence console</div><h1>{location.pathname === '/alerts' ? 'Alert queue' : 'Command overview'}</h1></div>
+          <div className="system-state"><span className="pulse" /> Monitoring services nominal</div>
+        </header>
+        <div className="content">
           {children}
         </div>
-      </div>
+      </main>
     </div>
   )
 }

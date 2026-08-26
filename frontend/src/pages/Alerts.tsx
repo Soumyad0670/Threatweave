@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { alertsAPI } from '../services/api'
 import { useAuthStore } from '../store'
@@ -9,6 +9,7 @@ export default function Alerts() {
   const { logout, user } = useAuthStore()
   const [alerts, setAlerts] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
+  const [filter, setFilter] = useState('')
 
   useEffect(() => {
     const fetchAlerts = async () => {
@@ -30,36 +31,6 @@ export default function Alerts() {
     navigate('/')
   }
 
-  const getSeverityColor = (severity: string) => {
-    switch (severity) {
-      case 'critical':
-        return 'text-threat-critical'
-      case 'high':
-        return 'text-threat-high'
-      case 'medium':
-        return 'text-threat-medium'
-      case 'low':
-        return 'text-threat-low'
-      default:
-        return 'text-gray-300'
-    }
-  }
-
-  const getSeverityBgColor = (severity: string) => {
-    switch (severity) {
-      case 'critical':
-        return 'bg-threat-critical/20'
-      case 'high':
-        return 'bg-threat-high/20'
-      case 'medium':
-        return 'bg-threat-medium/20'
-      case 'low':
-        return 'bg-threat-low/20'
-      default:
-        return 'bg-dark-700'
-    }
-  }
-
   const handleResolveAlert = async (alertId: number) => {
     try {
       await alertsAPI.resolveAlert(alertId)
@@ -68,6 +39,8 @@ export default function Alerts() {
       console.error('Error resolving alert:', error)
     }
   }
+
+  const visibleAlerts = useMemo(() => alerts.filter((alert) => `${alert.title} ${alert.description} ${alert.alert_type} ${alert.severity}`.toLowerCase().includes(filter.toLowerCase())), [alerts, filter])
 
   if (loading) {
     return (
@@ -81,51 +54,15 @@ export default function Alerts() {
 
   return (
     <Layout onLogout={handleLogout} username={user?.username}>
-      <div className="space-y-4">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-2xl font-bold text-white">Security Alerts</h2>
-          <span className="text-gray-400 text-sm">{alerts.length} alerts</span>
-        </div>
+      <div>
+        <div className="page-intro"><div><div className="eyebrow">Detection / triage queue</div><h2>Security alerts</h2><p>Review, prioritize, and close the signals that matter.</p></div><div className="filters"><input className="filter-input" value={filter} onChange={(event) => setFilter(event.target.value)} placeholder="Search alerts" /><span className="timestamp">{visibleAlerts.length} visible</span></div></div>
 
-        {alerts.length === 0 ? (
-          <div className="card">
-            <p className="text-gray-400 text-center py-8">No alerts found</p>
-          </div>
+        {visibleAlerts.length === 0 ? (
+          <div className="panel empty-state">{alerts.length === 0 ? 'No alerts have been detected yet.' : 'No alerts match this search.'}</div>
         ) : (
-          alerts.map((alert) => (
-            <div
-              key={alert.id}
-              className={`${getSeverityBgColor(alert.severity)} border rounded-lg p-4 border-opacity-30`}
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex-1">
-                  <div className="flex items-center gap-3 mb-2">
-                    <span
-                      className={`text-xs font-bold uppercase px-2 py-1 rounded ${getSeverityColor(
-                        alert.severity
-                      )} ${getSeverityBgColor(alert.severity)}`}
-                    >
-                      {alert.severity}
-                    </span>
-                    <h3 className="text-white font-semibold">{alert.title}</h3>
-                  </div>
-                  <p className="text-gray-300 text-sm mb-2">{alert.description}</p>
-                  <div className="flex gap-4 text-xs text-gray-400">
-                    <span>Type: {alert.alert_type}</span>
-                    <span>Score: {(alert.anomaly_score * 100).toFixed(1)}%</span>
-                    <span>Log #{alert.log_id}</span>
-                  </div>
-                </div>
-                <button
-                  onClick={() => handleResolveAlert(alert.id)}
-                  disabled={alert.is_resolved}
-                  className="px-3 py-1 bg-dark-700 hover:bg-dark-600 disabled:opacity-50 disabled:cursor-not-allowed text-xs text-gray-300 rounded transition"
-                >
-                  {alert.is_resolved ? 'Resolved' : 'Resolve'}
-                </button>
-              </div>
-            </div>
-          ))
+          <div className="alert-list">{visibleAlerts.map((alert) => (
+            <div className="alert-row" key={alert.id}><div className="alert-main"><p className="alert-title"><span className={`badge ${alert.severity}`}>{alert.severity}</span>{alert.title}</p><div className="alert-meta">{alert.description} · {alert.alert_type} · score {((alert.anomaly_score || 0) * 100).toFixed(1)}% · log #{alert.log_id}</div></div><button onClick={() => handleResolveAlert(alert.id)} disabled={alert.is_resolved} className="resolve-button">{alert.is_resolved ? 'Resolved' : 'Resolve'}</button></div>
+          ))}</div>
         )}
       </div>
     </Layout>

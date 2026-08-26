@@ -26,63 +26,46 @@ export default function Login() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-dark-900 via-dark-800 to-dark-900 flex items-center justify-center p-4">
-      <div className="bg-dark-800 rounded-lg shadow-2xl p-8 w-full max-w-md">
-        <h1 className="text-3xl font-bold text-white mb-2 text-center">
-          ThreatWeave
-        </h1>
-        <p className="text-gray-400 text-center mb-8">
-          Security Intelligence Platform
-        </p>
-
-        <form onSubmit={handleLogin} className="space-y-6">
-          <div>
-            <label className="label">
-              Username
-            </label>
+    <div className="public-page">
+      <div className="hero"><div className="brand"><div className="brand-mark"><span>+</span></div><div><div className="brand-name">ThreatWeave</div><span className="brand-subtitle">Security intelligence</span></div></div><div className="eyebrow">Authorized access only</div><h1>Welcome<br /><em>back.</em></h1><p className="hero-copy">Your monitoring workspace is ready. Sign in to review the latest detection activity.</p></div>
+      <div className="auth-card">
+        <h1>Operator sign in</h1><p>Use your ThreatWeave credentials to continue.</p>
+        <form onSubmit={handleLogin} className="auth-form">
+          <label className="form-label">Username
             <input
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="input"
-              placeholder="Enter username"
+              className="form-input"
+              placeholder="operator@team"
               required
             />
-          </div>
-
-          <div>
-            <label className="label">
-              Password
-            </label>
+          </label>
+          <label className="form-label">Password
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="input"
-              placeholder="Enter password"
+              className="form-input"
+              placeholder="••••••••"
               required
             />
-          </div>
+          </label>
 
           {error && (
-            <div className="bg-threat-critical bg-opacity-10 border border-threat-critical rounded-lg p-3">
-              <p className="text-threat-critical text-sm">{error}</p>
-            </div>
+            <div className="form-error">{error}</div>
           )}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-threat-critical hover:bg-red-700 text-white font-semibold py-2 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="auth-submit"
           >
             {loading ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
 
-        <p className="text-gray-400 text-center text-sm mt-6">
-          Demo credentials:<br />
-          <span className="text-gray-300">admin / password123</span>
-        </p>
+        <p className="demo-note">Demo access · admin / password123</p>
       </div>
     </div>
   )
