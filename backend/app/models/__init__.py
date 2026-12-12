@@ -4,13 +4,13 @@ SQLAlchemy Models
 
 from sqlalchemy import Column, Integer, String, DateTime, Float, Boolean, Text, JSON
 from sqlalchemy.sql import func
-from datetime import datetime
 from app.db.base import Base
+
 
 class User(Base):
     """User Model"""
     __tablename__ = "users"
-    
+
     id = Column(Integer, primary_key=True, index=True)
     username = Column(String(255), unique=True, index=True)
     email = Column(String(255), unique=True, index=True)
@@ -21,10 +21,11 @@ class User(Base):
     created_at = Column(DateTime, server_default=func.now())
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
 
+
 class Log(Base):
     """Security Log Model"""
     __tablename__ = "logs"
-    
+
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, index=True)
     source_ip = Column(String(45), index=True)
@@ -32,14 +33,17 @@ class Log(Base):
     resource = Column(String(500))
     action = Column(String(100))
     result = Column(String(50))  # success, failure
+    anomaly_score = Column(Float, default=0.0)
+    integrity_hash = Column(String(64), nullable=True)
     raw_data = Column(JSON)
     timestamp = Column(DateTime, index=True)
     created_at = Column(DateTime, server_default=func.now())
 
+
 class Alert(Base):
     """Security Alert Model"""
     __tablename__ = "alerts"
-    
+
     id = Column(Integer, primary_key=True, index=True)
     log_id = Column(Integer, index=True)
     severity = Column(String(20), index=True)  # low, medium, high, critical
@@ -48,14 +52,15 @@ class Alert(Base):
     description = Column(Text)
     anomaly_score = Column(Float)
     is_resolved = Column(Boolean, default=False)
-    metadata = Column(JSON)
+    alert_metadata = Column("metadata", JSON, nullable=True)
     created_at = Column(DateTime, server_default=func.now(), index=True)
     updated_at = Column(DateTime, server_default=func.now(), onupdate=func.now())
+
 
 class Audit(Base):
     """Audit Trail Model"""
     __tablename__ = "audit_logs"
-    
+
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, index=True)
     action = Column(String(255))

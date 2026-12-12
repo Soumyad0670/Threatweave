@@ -4,6 +4,9 @@ import Home from './pages/Home'
 import Login from './pages/Login'
 import Dashboard from './pages/Dashboard'
 import Alerts from './pages/Alerts'
+import Logs from './pages/Logs'
+import Graph from './pages/Graph'
+import Analytics from './pages/Analytics'
 
 function PrivateRoute({ children }: { children: React.ReactNode }) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated)
@@ -29,6 +32,30 @@ export default function App() {
           element={
             <PrivateRoute>
               <Alerts />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/logs"
+          element={
+            <PrivateRoute>
+              <Logs />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/graph"
+          element={
+            <PrivateRoute>
+              <Graph />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/analytics"
+          element={
+            <PrivateRoute>
+              <Analytics />
             </PrivateRoute>
           }
         />
