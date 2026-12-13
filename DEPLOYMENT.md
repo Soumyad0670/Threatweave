@@ -2,7 +2,7 @@
 
 ## Overview
 
-ThreatWeave is a complete AI-powered security log intelligence platform with backend (FastAPI), frontend (Next.js), databases (PostgreSQL, Neo4j), messaging (Kafka), and caching (Redis).
+ThreatWeave includes a FastAPI backend, a React/Vite frontend, PostgreSQL, Neo4j, Kafka, Redis, and an Nginx reverse proxy.
 
 ---
 
@@ -30,11 +30,11 @@ docker compose up -d
 
 This starts:
 - **Backend**: http://localhost:8000 (FastAPI)
-- **Frontend**: http://localhost:3000 (Next.js)
+- **Frontend**: http://localhost:3000 (React/Vite)
 - **PostgreSQL**: localhost:5432
 - **Redis**: localhost:6379
 - **Neo4j**: http://localhost:7474 (browser), bolt://localhost:7687
-- **Kafka**: localhost:9092
+- **Kafka**: localhost:29092 (host port)
 - **Nginx**: http://localhost:80
 
 ### 3. Access the Application
@@ -42,7 +42,7 @@ This starts:
 - Dashboard: http://localhost:3000
 - API Docs: http://localhost:8000/docs
 - Neo4j Browser: http://localhost:7474
-- Default Credentials: `admin` / `password123`
+- Create an account from the frontend login page before signing in.
 
 ### 4. Check Service Status
 
@@ -82,21 +82,10 @@ export KAFKA_BOOTSTRAP_SERVERS="localhost:9092"
 uvicorn app.main:app --reload --port 8000
 ```
 
-### Production Deployment (Docker)
+### Start the backend with its Compose dependencies
 
 ```bash
-# Build image
-docker build -f Dockerfile.backend -t threatweave-backend:latest .
-
-# Run container
-docker run -d \
-  --name threatweave-backend \
-  -p 8000:8000 \
-  -e DATABASE_URL="postgresql://user:password@db:5432/threatweave" \
-  -e REDIS_URL="redis://redis:6379/0" \
-  -e KAFKA_BOOTSTRAP_SERVERS="kafka:9092" \
-  -e JWT_SECRET_KEY="your-secure-key" \
-  threatweave-backend:latest
+docker compose up -d api
 ```
 
 ### API Endpoints
@@ -139,39 +128,21 @@ cd frontend
 # Install dependencies
 npm install
 
-# Run development server
+# Run development server (Vite)
 npm run dev
-```
 
-Open http://localhost:3000
-
-### Production Build
-
-```bash
-# Build
+# Type-check and create production assets
 npm run build
-
-# Start production server
-npm start
 ```
 
-### Docker Build
-
-```bash
-# Build image (if Dockerfile.frontend exists)
-docker build -f Dockerfile.frontend -t threatweave-frontend:latest .
-
-# Run container
-docker run -d -p 3000:3000 threatweave-frontend:latest
-```
+Open http://localhost:3000. The Vite server proxies `/api` requests to the local API if `VITE_API_URL` is unset.
 
 ### Environment Variables
 
 Create `.env.local` in frontend:
 
 ```bash
-NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
-NEXT_PUBLIC_WS_URL=ws://localhost:8000/ws
+VITE_API_URL=http://localhost:8000/api/v1
 ```
 
 ---

@@ -52,5 +52,22 @@ def test_history_moves_on_ingestion_and_legacy_records_remain_unknown(client, mo
         log(client, "auth", str(i), timestamp=datetime.now(timezone.utc).isoformat())
     source = client.get(path).json()["sources"][0]
     assert source["previous"]["score"] == 0 and source["current"]["score"] == 1
+    assert source["trend"] == {"direction": "improving", "score_delta": 1}
     legacy = alert(client, log(client))
     assert client.get(f"/api/v1/alerts/{legacy}/reliability").json()["sources"] == []
+
+
+@pytest.mark.parametrize(
+    ("current", "previous", "direction", "delta"),
+    [(0.8, 0.6, "improving", 0.2), (0.4, 0.9, "declining", -0.5),
+     (0.5, 0.5, "unchanged", 0), (0.5, None, "baseline", None)],
+)
+def test_source_quality_trend(current, previous, direction, delta):
+    from app.services.reliability import quality_trend
+
+    trend = quality_trend(current, previous)
+    assert trend["direction"] == direction
+    if delta is None:
+        assert trend["score_delta"] is None
+    else:
+        assert trend["score_delta"] == pytest.approx(delta)

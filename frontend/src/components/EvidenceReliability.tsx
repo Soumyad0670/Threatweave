@@ -19,7 +19,12 @@ interface Reliability {
   unknown_sources: number
   unknown_ids: number
   identified_observations: number
-  sources: { source: string; current: Sample; previous: Sample | null }[]
+  sources: {
+    source: string
+    current: Sample
+    previous: Sample | null
+    trend: { direction: 'baseline' | 'improving' | 'declining' | 'unchanged'; score_delta: number | null }
+  }[]
 }
 
 function SampleSummary({ sample, label }: { sample: Sample; label: string }) {
@@ -69,12 +74,18 @@ export default function EvidenceReliability({ alertId }: { alertId: number }) {
           and has no identified duplication or conflicting outcome.</p>
         {report.sources.map(row => <div key={row.source} className="rounded bg-dark-800 px-3 py-2">
           <h4 className="font-semibold text-white">{row.source}</h4>
+          <p className="text-xs text-gray-400">
+            {row.trend.score_delta === null
+              ? 'Trend baseline: another sample is needed.'
+              : `Quality ${row.trend.direction} by ${(100 * Math.abs(row.trend.score_delta)).toFixed(1)} percentage points.`}
+          </p>
           <SampleSummary label="Recent" sample={row.current} />
           {row.previous ? <SampleSummary label="Previous" sample={row.previous} />
             : <p className="text-xs text-gray-400">No earlier sample available</p>}
         </div>)}
-        <p className="text-xs text-gray-400">Counts can overlap. Possible gaps use declared stream sequences
-          and are excluded from the score. Replayed historical logs may register as late.</p>
+        <p className="text-xs text-gray-400">Trend compares consecutive samples of up to {report.sample_size} records; it is descriptive, not a statistical guarantee.
+          Counts can overlap. Possible gaps use declared stream sequences and are excluded from the score.
+          Replayed historical logs may register as late.</p>
       </>}
     </>}
   </section>
