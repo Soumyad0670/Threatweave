@@ -74,6 +74,14 @@ def summarize_window(samples):
     return {source: sample_quality(rows, disagreements) for source, rows in samples.items() if rows}
 
 
+def quality_trend(current, previous):
+    if previous is None:
+        return {"direction": "baseline", "score_delta": None}
+    delta = current - previous
+    direction = "improving" if delta > 0 else "declining" if delta < 0 else "unchanged"
+    return {"direction": direction, "score_delta": delta}
+
+
 def source_history(db, user_id):
     # Rank narrow rows first so only the most recent samples load their raw payloads.
     numbered = db.query(
@@ -94,8 +102,17 @@ def source_history(db, user_id):
         window[row.source].append(row)
     current = summarize_window(recent)
     previous = summarize_window(prior)
-    return {source: {"current": values, "previous": previous.get(source)}
-            for source, values in current.items()}
+    history = {}
+    for source, values in current.items():
+        prior_values = previous.get(source)
+        history[source] = {
+            "current": values,
+            "previous": prior_values,
+            "trend": quality_trend(
+                values["score"], prior_values["score"] if prior_values else None
+            ),
+        }
+    return history
 
 
 def alert_reliability(db, alert_id, user_id):

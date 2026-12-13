@@ -1,12 +1,16 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuthStore } from '../store'
+import { authAPI } from '../services/api'
 
 export default function Login() {
   const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
+  const [fullName, setFullName] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [registering, setRegistering] = useState(false)
   const navigate = useNavigate()
   const login = useAuthStore((state) => state.login)
 
@@ -16,10 +20,13 @@ export default function Login() {
     setLoading(true)
 
     try {
+      if (registering) {
+        await authAPI.register(username, email, password, fullName)
+      }
       await login(username, password)
       navigate('/dashboard')
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Login failed. Please try again.')
+      setError(err.response?.data?.detail || `${registering ? 'Registration' : 'Login'} failed. Please try again.`)
     } finally {
       setLoading(false)
     }
@@ -36,30 +43,44 @@ export default function Login() {
         </p>
 
         <form onSubmit={handleLogin} className="space-y-6">
+          {registering && <>
+            <div>
+              <label className="label" htmlFor="full-name">Full name</label>
+              <input id="full-name" type="text" value={fullName} onChange={(e) => setFullName(e.target.value)}
+                className="input" autoComplete="name" required />
+            </div>
+            <div>
+              <label className="label" htmlFor="email">Email</label>
+              <input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)}
+                className="input" autoComplete="email" required />
+            </div>
+          </>}
           <div>
-            <label className="label">
+            <label className="label" htmlFor="username">
               Username
             </label>
             <input
+              id="username"
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               className="input"
-              placeholder="Enter username"
+              autoComplete="username"
               required
             />
           </div>
 
           <div>
-            <label className="label">
+            <label className="label" htmlFor="password">
               Password
             </label>
             <input
+              id="password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="input"
-              placeholder="Enter password"
+              autoComplete={registering ? 'new-password' : 'current-password'}
               required
             />
           </div>
@@ -75,13 +96,16 @@ export default function Login() {
             disabled={loading}
             className="w-full bg-threat-critical hover:bg-red-700 text-white font-semibold py-2 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? 'Signing in...' : 'Sign In'}
+            {loading ? (registering ? 'Creating account...' : 'Signing in...') : registering ? 'Create account' : 'Sign In'}
           </button>
         </form>
 
         <p className="text-gray-400 text-center text-sm mt-6">
-          Demo credentials:<br />
-          <span className="text-gray-300">admin / password123</span>
+          {registering ? 'Already have an account?' : 'New to ThreatWeave?'}{' '}
+          <button type="button" className="text-threat-critical hover:underline"
+            onClick={() => { setError(''); setRegistering(!registering) }}>
+            {registering ? 'Sign in' : 'Create an account'}
+          </button>
         </p>
       </div>
     </div>

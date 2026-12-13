@@ -84,12 +84,13 @@ WebSocket Dashboard
 
 ## Frontend
 
-* Next.js (App Router)
+* React 18
+* Vite
 * TypeScript
+* React Router
 * TailwindCSS
-* WebSocket
-* Recharts / ECharts
-* Cytoscape / Vis.js (Graph visualization)
+* Zustand
+* Axios
 
 ## Infrastructure
 
@@ -347,6 +348,19 @@ This project demonstrates:
 * ML integration in production
 * Graph-based security modeling
 * Secure backend engineering
+
+---
+
+# Local Development
+
+The runnable frontend is in `frontend/` (React + Vite); the FastAPI app is in
+`backend/`. Start the full Docker Compose stack with `docker compose up -d`,
+then open `http://localhost:3000` and create an account. For local-only frontend
+development, run `npm install` and `npm run dev` from `frontend/`.
+
+The alert evidence panel includes source-quality samples and a descriptive
+comparison between the most recent and preceding samples when both are available.
+This comparison is not a statistical guarantee.
 
 ---
 

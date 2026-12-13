@@ -2,6 +2,9 @@
 
 # dependencies
 /node_modules
+**/node_modules/
+__pycache__/
+*.py[cod]
 /.pnp
 .pnp.js
 
